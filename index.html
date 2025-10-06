@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encuesta Mágica del Taller</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0c0c2a;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background: rgba(15, 15, 40, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            border: 2px solid rgba(138, 43, 226, 0.2);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            padding: 40px;
+            animation: fadeIn 1s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: -100px;
+            width: 250px;
+            height: 250px;
+            background: rgba(255, 107, 107, 0.5);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            animation: pulse 15s infinite ease-in-out;
+        }
+        .container::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            right: -100px;
+            width: 250px;
+            height: 250px;
+            background: rgba(72, 219, 251, 0.5);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            animation: pulse 12s infinite reverse ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 0.4; }
+        }
+        .title {
+            color: #fff;
+            font-size: 2.8rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px #48dbfb, 0 0 25px #ff6b6b;
+        }
+        .subtitle {
+            text-align: center;
+            color: #b0b0b0;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+        .question-card {
+            background: rgba(25, 25, 60, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(138, 43, 226, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        .question-label {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #e0e0e0;
+            margin-bottom: 20px;
+        }
+        .rating-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+        .rating-item {
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background 0.2s ease;
+            flex: 1 1 100px;
+            padding: 10px;
+            border-radius: 15px;
+            background: rgba(30, 30, 80, 0.5);
+            border: 2px solid transparent;
+        }
+        .rating-item:hover {
+            transform: scale(1.05);
+            background: rgba(40, 40, 90, 0.7);
+        }
+        .rating-item input {
+            display: none;
+        }
+        .rating-item .icon {
+            font-size: 3.5rem;
+            line-height: 1;
+            filter: grayscale(100%);
+            transition: filter 0.3s ease;
+        }
+        .rating-item .label {
+            font-size: 0.85rem;
+            color: #a0a0a0;
+            margin-top: 5px;
+        }
+        .rating-item input:checked + .icon-wrapper .icon {
+            filter: grayscale(0%);
+            transform: scale(1.2) rotate(5deg);
+        }
+        .rating-item input:checked + .icon-wrapper {
+            background: linear-gradient(135deg, #ff6b6b, #48dbfb);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5), 0 0 25px rgba(72, 219, 251, 0.5);
+            transform: scale(1.1);
+        }
+        .icon-wrapper {
+            padding: 15px;
+            border-radius: 15px;
+            transition: all 0.3s ease-in-out;
+        }
+        .text-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(30, 30, 80, 0.5);
+            border: 1px solid rgba(138, 43, 226, 0.1);
+            color: #e0e0e0;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            resize: none;
+        }
+        .text-input:focus {
+            outline: none;
+            border-color: #8a2be2;
+            box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.5);
+        }
+        .button-submit, .button-results {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0c0c2a;
+            background: linear-gradient(45deg, #a7ff83, #6a30ff);
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            text-transform: uppercase;
+        }
+        .button-submit:hover, .button-results:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4), 0 0 20px rgba(167, 255, 131, 0.5);
+        }
+        .button-results {
+            background: #252550;
+            color: #f0f0f0;
+            border: 1px solid rgba(138, 43, 226, 0.2);
+            box-shadow: none;
+        }
+        .button-results:hover {
+            background: #353560;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+        .message-box {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(76, 149, 109, 0.9);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            text-align: center;
+        }
+        .loading {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .bar-chart-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px;
+            border-radius: 20px;
+            background: rgba(25, 25, 60, 0.7);
+            border: 1px solid rgba(138, 43, 226, 0.1);
+        }
+        .bar-wrapper {
+            display: flex;
+            align-items: center;
+        }
+        .bar-label {
+            /* Aumentado para acomodar el emoji y el texto */
+            width: 120px; 
+            text-align: right;
+            padding-right: 15px;
+            font-weight: bold;
+            color: #e0e0e0;
+            /* Estilo para que el texto y el emoji se vean bien */
+            line-height: 1.2; 
+        }
+        .bar-emoji {
+             font-size: 1.5rem; 
+             margin-bottom: 2px;
+        }
+        .bar-text {
+            font-size: 0.8rem;
+            display: block;
+        }
+        .bar {
+            height: 25px;
+            background: linear-gradient(90deg, #a7ff83, #6a30ff);
+            border-radius: 10px;
+            transition: width 0.5s ease-in-out;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .bar-value {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #0c0c2a;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .mood-list {
+            margin-top: 30px;
+            list-style: none;
+            padding: 0;
+        }
+        .mood-item {
+            background: rgba(25, 25, 60, 0.7);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-style: italic;
+            border: 1px solid rgba(138, 43, 226, 0.1);
+            color: #d0d0d0;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: #1a1a40;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 400px;
+            border: 2px solid #6a30ff;
+        }
+        .modal-content h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #6a30ff;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(138, 43, 226, 0.2);
+            background: #252550;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .modal-buttons .confirm {
+            background: #e74c3c;
+            color: white;
+        }
+        .modal-buttons .cancel {
+            background: #404060;
+            color: #e0e0e0;
+        }
+        .modal-buttons .confirm:hover {
+            background: #c0392b;
+        }
+        .modal-buttons .cancel:hover {
+            background: #505070;
+        }
+        .sentiment-chart {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: conic-gradient(
+                #48dbfb 0%,
+                #48dbfb calc(var(--positive) * 1%),
+                #f0f0f0 calc(var(--positive) * 1%),
+                #f0f0f0 calc((var(--positive) + var(--neutral)) * 1%),
+                #ff6b6b calc((var(--positive) + var(--neutral)) * 1%),
+                #ff6b6b 100%
+            );
+            transition: background 1s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="container">
+        <div id="surveySection">
+            <h1 class="title">¡Hola! Es Hora de la Encuesta Mágica ✨</h1>
+            <p class="subtitle">¡Ayúdanos a mejorar el futuro con tus pensamientos honestos!</p>
+
+            <form id="surveyForm">
+                <!-- Nuevo campo para el nombre del evento (oculto para los usuarios) -->
+                <input type="hidden" id="eventNameInput" name="eventName">
+                <!-- Aquí se mostrará el nombre del evento para el administrador -->
+                <div id="eventNameDisplay" class="question-card" style="display:none;">
+                    <p class="question-label">Estás en el evento:</p>
+                    <p id="currentEventName" class="text-lg font-semibold text-center text-indigo-400"></p>
+                </div>
+                <!-- Pregunta 1: Calificación del Taller -->
+                <div class="question-card">
+                    <p id="experienceQuestion" class="question-label">1. ¿Qué tan épica fue tu experiencia en el taller de gestión del cambio?</p>
+                    <div class="rating-container">
+                        <label class="rating-item">
+                            <input type="radio" name="experience" value="1" required>
+                            <div class="icon-wrapper">
+                                <span class="icon">😭</span>
+                            </div>
+                            <span class="label">Pesadilla</span>
+                        </label>
+                        <label class="rating-item">
+                            <input type="radio" name="experience" value="2">
+                            <div class="icon-wrapper">
+                                <span class="icon">😐</span>
+                            </div>
+                            <span class="label">Podría mejorar</span>
+                        </label>
+                        <label class="rating-item">
+                            <input type="radio" name="experience" value="3">
+                            <div class="icon-wrapper">
+                                <span class="icon">😊</span>
+                            </div>
+                            <span class="label">Muy bien</span>
+                        </label>
+                        <label class="rating-item">
+                            <input type="radio" name="experience" value="4">
+                            <div class="icon-wrapper">
+                                <span class="icon">🤩</span>
+                            </div>
+                            <span class="label">Genial</span>
+                        </label>
+                        <label class="rating-item">
+                            <input type="radio" name="experience" value="5">
+                            <div class="icon-wrapper">
+                                <span class="icon">🚀</span>
+                            </div>
+                            <span class="label">¡Super Chévere!</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pregunta 2: Estado de ánimo -->
+                <div class="question-card">
+                    <p class="question-label">2. Si tu día fuera una canción, ¿cuál sería el título?</p>
+                    <textarea name="mood" class="text-input" rows="3" placeholder="Ej: 'Soy un río de felicidad' o 'El laberinto de la productividad'..." required></textarea>
+                </div>
+
+                <div class="space-y-4">
+                    <button type="submit" id="submitButton" class="button-submit">¡Enviar Respuestas!</button>
+                    <button type="button" id="showResultsButton" class="button-results">Ver Resultados</button>
+                </div>
+                <div class="mt-4 text-center">
+                    <button type="button" id="resetButton" class="text-gray-500 hover:text-gray-800 text-sm font-semibold transition-colors duration-200">Restablecer Encuestas</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="resultsSection" style="display:none;">
+            <h2 class="title">Resultados del Taller</h2>
+            <p class="subtitle">Así se ha sentido la gente después del taller.</p>
+            
+            <div class="mb-4">
+                <label for="eventFilter" class="block text-sm font-medium text-gray-400 mb-2">Filtrar por evento:</label>
+                <select id="eventFilter" class="w-full p-3 rounded-xl bg-gray-700 text-white border-none focus:ring-2 focus:ring-green-400 transition-colors">
+                    <option value="all">Todos los Eventos</option>
+                </select>
+            </div>
+
+            <h3 class="font-bold text-lg mb-4">Calificación del Taller</h3>
+            <div id="averageScore" class="text-center mb-4 p-4 rounded-xl bg-gray-700">
+                <p class="text-3xl font-bold text-green-400" id="averageValue">--</p>
+                <p class="text-sm text-gray-400">Puntuación promedio</p>
+            </div>
+            <div id="ratingChart" class="bar-chart-container">
+                <p class="text-center text-gray-500">Cargando resultados...</p>
+            </div>
+
+            <h3 class="font-bold text-lg mt-8 mb-4">Análisis de Sentimiento</h3>
+            <!-- Nuevo contenedor para el ISN -->
+            <div id="netSentimentIndex" class="text-center mb-4 p-4 rounded-xl bg-gray-700">
+                <p class="text-3xl font-bold text-indigo-400" id="isnValue">--</p>
+                <p class="text-sm text-gray-400">Índice de Sentimiento Neto (ISN)</p>
+            </div>
+            <div id="sentimentChartContainer" class="text-center">
+                <p class="text-center text-gray-500">Analizando respuestas...</p>
+            </div>
+
+            <h3 class="font-bold text-lg mt-8 mb-4">La Canción del Día</h3>
+            <ul id="moodList" class="mood-list">
+                <li class="text-center text-gray-500">Cargando respuestas...</li>
+            </ul>
+
+            <button type="button" id="backButton" class="button-submit mt-8">Volver a la Encuesta</button>
+        </div>
+    </div>
+
+    <!-- Password Modal -->
+    <div id="passwordModal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <h3>Contraseña de Reseteo</h3>
+            <p class="text-gray-600 mb-4">Ingresa la contraseña para confirmar el borrado de los datos.</p>
+            <input type="password" id="passwordInput" placeholder="Contraseña">
+            <p id="passwordError" class="text-red-500 mb-4" style="display: none;">Contraseña incorrecta.</p>
+            <div class="modal-buttons">
+                <button id="confirmResetButton" class="confirm">Confirmar</button>
+                <button id="cancelResetButton" class="cancel">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="messageBox" class="message-box">
+        ¡Gracias por tus respuestas!
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Establecer el nivel de registro para depuración
+        setLogLevel('debug');
+
+        // Global variables for the Canvas environment
+        const firebaseConfig = {
+            apiKey: "AIzaSyDARFmyTefZ5xTdS8UFHIxivvbTMJuf-UI",
+            authDomain: "encuesta-2fc5c.firebaseapp.com",
+            projectId: "encuesta-2fc5c",
+            storageBucket: "encuesta-2fc5c.firebasestorage.app",
+            messagingSenderId: "798225291038",
+            appId: "1:798225291038:web:4b6c22f91bca1cd9fe1b0f",
+            measurementId: "G-6XBXTLYZGV"
+        };
+        // Aquí usamos el appId dinámico que se proporciona en el entorno del Canvas.
+        const dynamicAppId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        // La ruta fija donde se almacenaron las encuestas iniciales.
+        const LEGACY_APP_ID = 'default-app-id'; 
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Mapeo de emojis para el gráfico de barras de calificación
+        const ratingEmojis = {
+            '1': { icon: '😭', text: 'Pesadilla' },
+            '2': { icon: '😐', text: 'Podría mejorar' },
+            '3': { icon: '😊', text: 'Muy bien' },
+            '4': { icon: '🤩', text: 'Genial' },
+            '5': { icon: '🚀', text: '¡Super Chévere!' }
+        };
+
+        // References to DOM elements
+        const surveySection = document.getElementById('surveySection');
+        const resultsSection = document.getElementById('resultsSection');
+        const surveyForm = document.getElementById('surveyForm');
+        const messageBox = document.getElementById('messageBox');
+        const submitButton = document.getElementById('submitButton');
+        const showResultsButton = document.getElementById('showResultsButton');
+        const resetButton = document.getElementById('resetButton');
+        const backButton = document.getElementById('backButton');
+        const eventFilter = document.getElementById('eventFilter');
+        const averageValue = document.getElementById('averageValue');
+        const isnValue = document.getElementById('isnValue'); // Referencia al nuevo ISN
+        const ratingChart = document.getElementById('ratingChart');
+        const moodList = document.getElementById('moodList');
+        const passwordModal = document.getElementById('passwordModal');
+        const passwordInput = document.getElementById('passwordInput');
+        const confirmResetButton = document.getElementById('confirmResetButton');
+        const cancelResetButton = document.getElementById('cancelResetButton');
+        const passwordError = document.getElementById('passwordError');
+        const eventNameInput = document.getElementById('eventNameInput');
+        const eventNameDisplay = document.getElementById('eventNameDisplay');
+        const currentEventName = document.getElementById('currentEventName');
+        const experienceQuestionElement = document.getElementById('experienceQuestion');
+        const sentimentChartContainer = document.getElementById('sentimentChartContainer');
+        
+        // Authentication state
+        let userId = null;
+        let allSurveyData = [];
+        let isAuthReady = false;
+        
+        // The password for resetting data
+        const RESET_PASSWORD = 'Comfamiliar2025';
+
+        // Function to get event name from URL query parameter
+        function getEventNameFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            // 1. Check for the production parameter 'actividad' (current production URL)
+            let eventName = urlParams.get('actividad');
+            
+            // 2. If not found, check for the development/legacy parameter 'evento'
+            if (!eventName) {
+                eventName = urlParams.get('evento');
+            }
+            
+            // 3. If neither is found, use the default activity string.
+            return eventName || 'el taller de gestión del cambio';
+        }
+
+        // Function to handle form submission
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+
+            submitButton.disabled = true;
+            submitButton.classList.add('loading');
+            submitButton.textContent = 'Enviando...';
+            console.log("Intentando enviar el formulario...");
+
+            try {
+                if (!userId) {
+                    console.error("User not authenticated. Aborting form submission.");
+                    return;
+                }
+
+                const formData = new FormData(surveyForm);
+                const eventName = eventNameInput.value;
+                const experience = formData.get('experience');
+                const mood = formData.get('mood');
+
+                const surveyData = {
+                    eventName: eventName,
+                    experience: parseInt(experience, 10),
+                    mood: mood,
+                    timestamp: new Date()
+                };
+                
+                // Usamos la ruta pública del AppId dinámico para las nuevas encuestas.
+                const publicPath = `artifacts/${dynamicAppId}/public/data/surveys`;
+                console.log(`Intentando escribir en la ruta: ${publicPath}`);
+
+                // Guardar los datos en la colección pública
+                await addDoc(collection(db, publicPath), surveyData);
+                console.log("Documento escrito exitosamente!");
+
+                messageBox.textContent = '¡Gracias por tus respuestas!';
+                messageBox.style.backgroundColor = '#4caf50';
+                messageBox.style.display = 'block';
+
+                // Reset form but not the hidden input
+                surveyForm.reset();
+                eventNameInput.value = eventName; // Keep the event name for next submission
+
+            } catch (error) {
+                console.error("Error al escribir el documento: ", error);
+                messageBox.textContent = 'Ocurrió un error. Intenta de nuevo.';
+                messageBox.style.backgroundColor = '#f44336';
+                messageBox.style.display = 'block';
+            } finally {
+                submitButton.disabled = false;
+                submitButton.classList.remove('loading');
+                submitButton.textContent = '¡Enviar Respuestas!';
+                setTimeout(() => {
+                    messageBox.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Function to render the results based on filtered data
+        function renderResults(filteredData) {
+            const ratings = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
+            const moods = [];
+            let totalScore = 0;
+            let totalCount = 0;
+
+            if (filteredData.length === 0) {
+                averageValue.textContent = 'N/A';
+                isnValue.textContent = 'N/A'; // Reset ISN value
+                ratingChart.innerHTML = '<p class="text-center text-gray-500">Aún no hay resultados de calificación.</p>';
+                moodList.innerHTML = '<li class="text-center text-gray-500">Aún no hay respuestas para esta pregunta.</li>';
+                sentimentChartContainer.innerHTML = '<p class="text-center text-gray-500">Aún no hay respuestas para analizar.</p>';
+                return;
+            }
+
+            filteredData.forEach((data) => {
+                if (data.experience) {
+                    ratings[data.experience.toString()]++;
+                    totalScore += data.experience;
+                    totalCount++;
+                }
+                if (data.mood) {
+                    moods.push(data.mood);
+                }
+            });
+
+            // Calculate and display average score
+            const average = totalCount > 0 ? (totalScore / totalCount).toFixed(2) : 'N/A';
+            averageValue.textContent = average;
+
+            // Clear previous results
+            ratingChart.innerHTML = '';
+            moodList.innerHTML = '';
+
+            // Find the maximum value for chart scaling
+            const maxCount = Math.max(...Object.values(ratings));
+
+            // Generate the bar chart, using emojis for labels
+            for (const rating in ratings) {
+                const count = ratings[rating];
+                const percentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
+                // Usar el emoji y el texto mapeado
+                const ratingInfo = ratingEmojis[rating] || { icon: rating, text: '' };
+                const barHtml = `
+                    <div class="bar-wrapper">
+                        <span class="bar-label">
+                            <span class="bar-emoji">${ratingInfo.icon}</span>
+                            <span class="bar-text">${ratingInfo.text}</span>
+                        </span>
+                        <div class="bar" style="width: ${percentage}%;">
+                            <span class="bar-value">${count}</span>
+                        </div>
+                    </div>
+                `;
+                ratingChart.innerHTML += barHtml;
+            }
+            
+            // Clasificar sentimientos según la experiencia para calcular el ISN de Calificación
+            const positiveRatings = ratings['4'] + ratings['5'];
+            const neutralRatings = ratings['3'];
+            const negativeRatings = ratings['1'] + ratings['2'];
+            const totalSentimentsFromRatings = positiveRatings + neutralRatings + negativeRatings;
+
+            // Calcular ISN de Calificación (ISN basado en la métrica más robusta)
+            const isnFromRatings = totalSentimentsFromRatings > 0 
+                ? Math.round(((positiveRatings - negativeRatings) / totalSentimentsFromRatings) * 100)
+                : 0;
+            
+            // Asignar el ISN de Calificación por defecto (este SIEMPRE funcionará)
+            isnValue.textContent = `${isnFromRatings}%`;
+
+            // Establecer color basado en el ISN de Calificación
+            let colorClass = 'text-gray-400';
+            if (isnFromRatings > 50) colorClass = 'text-green-400';
+            else if (isnFromRatings > 0) colorClass = 'text-lime-400';
+            else if (isnFromRatings < 0) colorClass = 'text-red-500';
+            isnValue.className = `text-3xl font-bold ${colorClass}`;
+            
+            // Generar el gráfico circular de Calificación
+            const positivePercentFromRatings = (positiveRatings / totalSentimentsFromRatings) * 100 || 0;
+            const neutralPercentFromRatings = (neutralRatings / totalSentimentsFromRatings) * 100 || 0;
+            
+            // Renderizar el gráfico circular inicial basado en las calificaciones (no en la API)
+            sentimentChartContainer.innerHTML = `<div class="sentiment-chart mb-4"></div>`;
+            const sentimentChartElement = sentimentChartContainer.querySelector('.sentiment-chart');
+            
+            sentimentChartElement.style.setProperty('--positive', positivePercentFromRatings);
+            sentimentChartElement.style.setProperty('--neutral', neutralPercentFromRatings);
+            
+            // Mostrar los porcentajes de calificación junto al gráfico
+            sentimentChartContainer.innerHTML += `
+                <div class="flex justify-center flex-wrap gap-4 text-sm font-semibold">
+                    <div class="flex items-center gap-1">
+                        <span class="w-3 h-3 rounded-full bg-[#48dbfb]"></span>
+                        Positivo: ${Math.round(positivePercentFromRatings)}% (${positiveRatings})
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <span class="w-3 h-3 rounded-full bg-[#f0f0f0]"></span>
+                        Neutral: ${Math.round(neutralPercentFromRatings)}% (${neutralRatings})
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <span class="w-3 h-3 rounded-full bg-[#ff6b6b]"></span>
+                        Negativo: ${Math.round(100 - positivePercentFromRatings - neutralPercentFromRatings)}% (${negativeRatings})
+                    </div>
+                </div>`;
+
+
+            // Generar la lista de estados de ánimo y luego intentar el análisis de sentimiento (API)
+            if (moods.length > 0) {
+                moods.forEach(mood => {
+                    const moodHtml = `<li class="mood-item">${mood}</li>`;
+                    moodList.innerHTML += moodHtml;
+                });
+                // Llamar a la API de análisis de sentimiento
+                // Se llama a analyzeMoods, pero si falla, ya no muestra el mensaje de error.
+                analyzeMoods(moods); 
+            } else {
+                moodList.innerHTML = '<li class="text-center text-gray-500">Aún no hay respuestas para esta pregunta.</li>';
+            }
+        }
+
+        // Function to analyze moods using Gemini API
+        async function analyzeMoods(moods) {
+            // Mostrar un mensaje sutil de que el análisis de texto está en curso.
+            const apiStatusContainer = document.getElementById('apiStatusMessage') || document.createElement('p');
+            apiStatusContainer.id = 'apiStatusMessage';
+            apiStatusContainer.className = 'text-center text-gray-500 mt-2';
+            apiStatusContainer.textContent = 'Analizando comentarios (proceso de IA)...';
+            sentimentChartContainer.appendChild(apiStatusContainer);
+            
+
+            const sentimentResults = { positive: 0, neutral: 0, negative: 0 };
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const moodPromises = moods.map(async (mood) => {
+                const payload = {
+                    contents: [{ parts: [{ text: `Analiza el sentimiento del siguiente texto. Categoriza el sentimiento como 'positivo', 'negativo' o 'neutral'. Responde solo con un objeto JSON con la clave 'sentimiento'.` }] }, { parts: [{ text: mood }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                "sentimiento": { "type": "STRING" }
+                            }
+                        }
+                    }
+                };
+
+                for (let i = 0; i < 3; i++) { // Bucle de reintento
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        // **CORRECCIÓN CLAVE AQUÍ: Si el error es 403, lanza el error y se detiene.**
+                        if (response.status === 403) {
+                            throw new Error("API_AUTH_FAILURE");
+                        }
+                        if (!response.ok) {
+                            throw new Error(`Error HTTP! estado: ${response.status}`);
+                        }
+                        
+                        const result = await response.json();
+                        const sentimentText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                        if (sentimentText) {
+                            try {
+                                const parsed = JSON.parse(sentimentText);
+                                return parsed.sentimiento.toLowerCase();
+                            } catch (parseError) {
+                                console.error(`Error de análisis JSON para el estado de ánimo "${mood}":`, parseError);
+                                return 'neutral';
+                            }
+                        } else {
+                            return 'neutral';
+                        }
+                    } catch (error) {
+                        console.warn(`La llamada a la API falló para el estado de ánimo "${mood}", reintento ${i + 1}:`, error);
+                        
+                        // Si el error es 403, detiene la promesa y el Promise.all lo capturará.
+                        if (error.message === "API_AUTH_FAILURE") {
+                           throw error; 
+                        }
+                        
+                        await new Promise(res => setTimeout(res, 1000 * Math.pow(2, i))); // Retroceso exponencial
+                    }
+                }
+                return 'neutral'; // Retorna neutral si todos los reintentos fallan
+            });
+
+            try {
+                const results = await Promise.all(moodPromises);
+                
+                // Si llegamos aquí, el análisis fue exitoso.
+                results.forEach(sentiment => {
+                    if (sentiment === 'positivo') sentimentResults.positive++;
+                    else if (sentiment === 'negativo') sentimentResults.negative++;
+                    else sentimentResults.neutral++;
+                });
+                
+                renderSentimentChartFromAPI(sentimentResults);
+                if (apiStatusContainer) apiStatusContainer.textContent = "Análisis de comentarios completado con IA.";
+
+            } catch(e) {
+                // Captura del error 403 (API_AUTH_FAILURE)
+                if(e.message === "API_AUTH_FAILURE") {
+                    console.error("El Análisis de Sentimiento fue bloqueado por error 403.");
+                    // Oculta el indicador de estado para no mostrar el error al usuario
+                    if (apiStatusContainer) apiStatusContainer.style.display = 'none'; 
+                } else {
+                    // Si es cualquier otro error, notificar pero no bloquear
+                    console.error("Error desconocido en el análisis de sentimiento:", e);
+                    if (apiStatusContainer) apiStatusContainer.textContent = "Fallo el análisis de IA. ISN basado en Calificación.";
+                }
+            }
+        }
+        
+        // Función para renderizar el gráfico circular basado en los resultados del LLM (API)
+        function renderSentimentChartFromAPI(sentimentResults) {
+            const total = sentimentResults.positive + sentimentResults.negative + sentimentResults.neutral;
+            if (total === 0) return; // Si no hay datos, se queda la versión de Calificación.
+            
+            const netSentimentIndex = total > 0 ? 
+                Math.round(((sentimentResults.positive - sentimentResults.negative) / total) * 100) : 
+                0;
+            
+            // Actualizar el ISN y su color
+            isnValue.textContent = `${netSentimentIndex}%`;
+            let colorClass = 'text-gray-400';
+            if (netSentimentIndex > 50) colorClass = 'text-green-400';
+            else if (netSentimentIndex > 0) colorClass = 'text-lime-400';
+            else if (netSentimentIndex < 0) colorClass = 'text-red-500';
+            isnValue.className = `text-3xl font-bold ${colorClass}`;
+
+            const positivePercentage = Math.round((sentimentResults.positive / total) * 100);
+            const neutralPercentage = Math.round((sentimentResults.neutral / total) * 100);
+            const negativePercentage = Math.round((sentimentResults.negative / total) * 100);
+            
+            const sentimentChartElement = sentimentChartContainer.querySelector('.sentiment-chart');
+            
+            if (sentimentChartElement) {
+                // Actualizar las variables CSS para el gráfico circular
+                sentimentChartElement.style.setProperty('--positive', positivePercentage);
+                sentimentChartElement.style.setProperty('--neutral', neutralPercentage);
+                
+                // Actualizar los porcentajes de texto debajo del gráfico circular
+                // Eliminar el mensaje de estado de la API
+                const apiStatusMessage = document.getElementById('apiStatusMessage');
+                if (apiStatusMessage) apiStatusMessage.style.display = 'none';
+
+                sentimentChartContainer.querySelector('.flex').innerHTML = `
+                    <div class="flex justify-center flex-wrap gap-4 text-sm font-semibold">
+                        <div class="flex items-center gap-1">
+                            <span class="w-3 h-3 rounded-full bg-[#48dbfb]"></span>
+                            Positivo: ${positivePercentage}% (${sentimentResults.positive})
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span class="w-3 h-3 rounded-full bg-[#f0f0f0]"></span>
+                            Neutral: ${neutralPercentage}% (${sentimentResults.neutral})
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span class="w-3 h-3 rounded-full bg-[#ff6b6b]"></span>
+                            Negativo: ${negativePercentage}% (${sentimentResults.negative})
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Function to set up the results listener
+        function setupResultsListener() {
+            if (!isAuthReady) {
+                console.error("Autenticación no lista para el listener de resultados.");
+                return;
+            }
+
+            // 1. Query para datos públicos (nuevos y colaborativos)
+            const publicQuery = query(collection(db, `artifacts/${dynamicAppId}/public/data/surveys`));
+            
+            // 2. Query para datos privados antiguos (guardados en la ruta 'default-app-id/users/{userId}/surveys')
+            // Usamos el ID fijo 'default-app-id' para leer el historial, como lo indica tu estructura de datos.
+            const legacyPrivateQuery = query(collection(db, `artifacts/${LEGACY_APP_ID}/users/${userId}/surveys`));
+            
+            console.log("Configurando listeners en tiempo real para encuestas públicas y privadas (legado).");
+
+            let publicData = [];
+            let privateData = [];
+            
+            // Listener para datos públicos
+            onSnapshot(publicQuery, (querySnapshot) => {
+                publicData = [];
+                querySnapshot.forEach(doc => publicData.push(doc.data()));
+                combineAndRenderResults();
+            }, (error) => {
+                console.error("Error al cargar los documentos públicos: ", error);
+            });
+
+            // Listener para datos privados (legado)
+            onSnapshot(legacyPrivateQuery, (querySnapshot) => {
+                privateData = [];
+                querySnapshot.forEach(doc => privateData.push(doc.data()));
+                combineAndRenderResults();
+            }, (error) => {
+                // No mostrar error de permisos si la colección simplemente no existe o está vacía.
+                console.warn("Advertencia al cargar documentos privados (legado). Esto puede ser normal si no hay encuestas antiguas.");
+                privateData = []; // Asegurar que el arreglo esté vacío
+                combineAndRenderResults();
+            });
+            
+            function combineAndRenderResults() {
+                // Combinar datos: los nuevos datos públicos más los datos privados (históricos)
+                allSurveyData = [...publicData, ...privateData];
+                
+                const eventNames = new Set();
+                eventNames.add("Todos los Eventos");
+                allSurveyData.forEach(data => {
+                    if (data.eventName) {
+                        eventNames.add(data.eventName);
+                    }
+                });
+
+                eventFilter.innerHTML = '';
+                eventNames.forEach(name => {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    eventFilter.appendChild(option);
+                });
+
+                const selectedEvent = eventFilter.value;
+                const filteredData = selectedEvent === 'Todos los Eventos' ? allSurveyData : allSurveyData.filter(d => d.eventName === selectedEvent);
+                renderResults(filteredData);
+            }
+        }
+        
+        // Event listener for the event filter dropdown
+        eventFilter.addEventListener('change', (e) => {
+            const selectedEvent = e.target.value;
+            const filteredData = selectedEvent === 'Todos los Eventos' ? allSurveyData : allSurveyData.filter(d => d.eventName === selectedEvent);
+            renderResults(filteredData);
+        });
+
+        // Function to toggle views
+        function showResults() {
+            surveySection.style.display = 'none';
+            resultsSection.style.display = 'block';
+            if (!userId) {
+                console.warn("Intento de mostrar resultados antes de que el usuario esté autenticado. Volviendo al formulario.");
+                showForm();
+                return;
+            }
+            setupResultsListener();
+        }
+
+        // Function to go back to the form
+        function showForm() {
+            surveySection.style.display = 'block';
+            resultsSection.style.display = 'none';
+        }
+        
+        // Function to show the password modal
+        function showPasswordModal() {
+            passwordModal.style.display = 'flex';
+            passwordInput.focus();
+        }
+
+        // Function to hide the password modal
+        function hidePasswordModal() {
+            passwordModal.style.display = 'none';
+            passwordInput.value = '';
+            passwordError.style.display = 'none';
+        }
+
+        // Function to handle the reset process
+        async function handleReset() {
+            const enteredPassword = passwordInput.value;
+            if (enteredPassword === RESET_PASSWORD) {
+                hidePasswordModal();
+                try {
+                    // Borrar ambas colecciones
+                    const publicCollectionRef = collection(db, `artifacts/${dynamicAppId}/public/data/surveys`);
+                    const privateCollectionRef = collection(db, `artifacts/${LEGACY_APP_ID}/users/${userId}/surveys`);
+                    
+                    const publicQuerySnapshot = await getDocs(publicCollectionRef);
+                    const privateQuerySnapshot = await getDocs(privateCollectionRef);
+                    
+                    const deletePromises = [];
+                    publicQuerySnapshot.forEach((doc) => deletePromises.push(deleteDoc(doc.ref)));
+                    privateQuerySnapshot.forEach((doc) => deletePromises.push(deleteDoc(doc.ref)));
+
+                    await Promise.all(deletePromises);
+                    console.log("Todas las encuestas eliminadas exitosamente!");
+                    
+                    messageBox.textContent = '¡Encuestas restablecidas exitosamente!';
+                    messageBox.style.backgroundColor = '#e74c3c';
+                    messageBox.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        messageBox.style.display = 'none';
+                    }, 3000);
+
+                } catch (error) {
+                    console.error("Error al restablecer las encuestas: ", error);
+                    messageBox.textContent = 'Error al restablecer las encuestas. Intenta de nuevo.';
+                    messageBox.style.backgroundColor = '#f44336';
+                    messageBox.style.display = 'block';
+                }
+            } else {
+                passwordError.style.display = 'block';
+            }
+        }
+
+
+        // Subscribe to authentication state
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                isAuthReady = true;
+                console.log("Usuario autenticado con ID:", userId);
+                
+                // Add event listeners only after auth is ready
+                surveyForm.addEventListener('submit', handleFormSubmit);
+                showResultsButton.addEventListener('click', showResults);
+                backButton.addEventListener('click', showForm);
+                resetButton.addEventListener('click', showPasswordModal);
+                confirmResetButton.addEventListener('click', handleReset);
+                cancelResetButton.addEventListener('click', hidePasswordModal);
+
+            } else {
+                try {
+                    console.log("Ningún usuario autenticado. Intentando iniciar sesión anónimamente.");
+                    await signInAnonymously(auth);
+                } catch (error) {
+                    console.error("Error durante la autenticación:", error);
+                }
+            }
+        });
+        
+        // Run on page load
+        window.onload = function() {
+            // Get event name from URL and set it in the hidden input
+            const eventName = getEventNameFromURL();
+            
+            // Definir la pregunta genérica y la actividad por defecto
+            const defaultActivity = `el taller de gestión del cambio`;
+            
+            let currentActivity = eventName; // Usar el nombre del evento si existe
+
+            // Si el nombre del evento es el valor por defecto, no lo mostramos en el display para evitar confusión
+            if (eventName === defaultActivity) {
+                eventNameInput.value = defaultActivity;
+                eventNameDisplay.style.display = 'none';
+            } else {
+                eventNameInput.value = currentActivity;
+                eventNameDisplay.style.display = 'block';
+                currentEventName.textContent = currentActivity;
+                
+                // Ocultar botones para participantes (si hay evento en el enlace)
+                showResultsButton.style.display = 'none';
+                resetButton.style.display = 'none';
+            }
+            
+            // Construir la pregunta con la actividad actual
+            const personalizedQuestion = `1. ¿Qué tan épica fue tu experiencia en ${currentActivity}?`;
+            experienceQuestionElement.textContent = personalizedQuestion;
+            
+            console.log("Aplicación inicializada.");
+        };
+    </script>
+</body>
+</html>
